@@ -778,6 +778,13 @@ export const GENERATED_TOOLS: GeneratedTool[] = [
         "type": "boolean",
         "required": false,
         "description": "Instagram: also share Reel to feed. Default: true."
+      },
+      {
+        "name": "allowRepeat",
+        "in": "body",
+        "type": "boolean",
+        "required": false,
+        "description": "Post the video again to a channel that already has it. Default: false. Without it, a channel where this video went live, was sent, or is scheduled within 24 hours returns 409 CONFLICT and nothing is posted."
       }
     ]
   }
