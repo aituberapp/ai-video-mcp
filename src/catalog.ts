@@ -52,10 +52,25 @@ ${lines.join("\n")}
 Every other endpoint is reached in two steps: search_api to find it, then api_read for GET, api_write for POST, PUT, or PATCH, and api_delete for DELETE.`;
 }
 
-const PRODUCT_INSTRUCTIONS = `AITuber turns a script or a rough idea into a finished short video: AI voiceover, matching visuals, and captions that stay in sync. It makes YouTube Shorts, TikToks, Reels, and long-form videos, and it can post them to connected channels for the user. Creators run whole faceless channels with it, with no camera, no microphone, and no editing software.
+const PRODUCT_INSTRUCTIONS = `AITuber turns an idea or a script into a finished video: narrated stories and explainers, dramas and skits where people on screen talk, or videos with no voice. It makes YouTube Shorts, TikToks, Reels, and long-form videos, from 15 seconds to 20 minutes, and it can post them to connected channels for the user.
 
-**What it can make** (more than narrated faceless videos, so do not assume)
-- Narrated faceless videos from a script or an idea: AI images, AI video clips, or real stock footage (create_video, POST /videos/generate).
+**Start with create_video**
+For any request to make a video, use create_video, unless a case below fits better. One line is enough, and a long brief (up to 5,000 characters) or a full script works too. Pass the user's own words whole; do not shorten them or turn a drama into narration.
+- Send inputType "idea" with expectedDurationSeconds for a request, or inputType "script" for finished text. Then the server reads the text and picks narration, talking people, or no voice, and writes, casts, and plans the shots itself.
+- Send voiceId, imageQuality, imageStyleId, mediaType, or templateId only when the user asked for that choice. Any of them can turn the automatic pick off: a voiceId always means a narrator. Do not call list_voices first unless the user wants a certain voice.
+- Talking people and no-voice videos are AI video and cost far more credits than AI images. Say so in one line before you start one.
+- When people talk in a language other than Arabic, Chinese, English, French, German, Italian, Japanese, Korean, Portuguese, Russian, or Spanish (for example Hindi or Tamil), suggest videoQuality "premium" for clearer speech, say that it costs more, and let the user decide. Do not suggest "max" for the language: it only makes the picture sharper. Narrated and no-voice videos need no higher tier for a language.
+
+**Use something else only when**
+- the user names a video model (Veo, Kling, Seedance, and so on), wants one raw shot under 15 seconds, or wants one image animated: create_clip.
+- the user has a song or lyrics, or wants one: create_music_video.
+- the user wants an avatar to present to camera: create_video with mediaType "avatar".
+- the user wants a person reacting over hook text: POST /ugc/videos.
+
+**What it can make**
+- Narrated videos from a script or an idea: AI images, AI video clips, or real stock footage (create_video, POST /videos/generate).
+- Drama, skits, and talking people: the people on screen say their own lines with lip sync, no narrator, up to 5 minutes (create_video; templateId "ai-video-dialogue" forces it).
+- Videos with no voice at all: only clip sound and music, up to 5 minutes (create_video; templateId "ai-video-silent" forces it).
 - Viral templates: skeleton X-ray "what happens if" videos, medical animation, character stories, AI construction timelapses (templateId on create_video (POST /videos/generate)).
 - Music videos: a song plus AI visuals and synced lyric captions (create_music_video, POST /music-videos, NOT /videos/generate). The song can be written by AI from a prompt, sung from lyrics the user already wrote (POST /music with customMode), or a track the user uploads (POST /uploads, purpose "music").
 - Talking avatars that speak a script to camera (create_video, POST /videos/generate with mediaType "avatar").
@@ -63,13 +78,13 @@ const PRODUCT_INSTRUCTIONS = `AITuber turns a script or a rough idea into a fini
 - UGC hook videos: a real-looking person reacts to camera over your hook text, with an optional product demo (POST /ugc/videos).
 - Elements: reusable people, products, and places built from one reference photo, so the same face or product shows up in every scene (POST /elements, @handle in the script).
 - A web page or a PDF turned into a narrated video, without the user pasting any text: send inputType "source" with source.url for a link, or upload the PDF (POST /uploads, purpose "document-source") and send source.assetId (create_video, POST /videos/generate).
-Explore before you recommend. Call search_api with the format name ("music", "avatars", "elements", "ugc", "templates", "video types", "publishing") to read the full guide, and call the list endpoints that shape the result: list_voices (GET /voices), GET /image-styles, GET /caption-styles, GET /avatars, GET /elements, GET /music, GET /ugc/reactions, GET /channels. Read what is actually available, then suggest the best fit for this user and say why. Do not recommend from memory and do not name an option you have not seen in a tool result.
+Explore before you recommend. Call search_api with the format name ("music", "avatars", "elements", "ugc", "templates", "video types", "publishing") to read the full guide, and, for a choice the user cares about, call the list endpoint for it: list_voices (GET /voices), GET /image-styles, GET /caption-styles, GET /avatars, GET /elements, GET /music, GET /ugc/reactions, GET /channels. Read what is actually available, then suggest the best fit for this user and say why. Do not recommend from memory and do not name an option you have not seen in a tool result.
 
 **Ask one question instead of guessing**
 The user usually does not know these formats exist, so a silent default can hand them the wrong video and burn their credits. Ask ONE short question, with 2 or 3 concrete options and the cost effect where it matters, when:
 - the input reads like a song: lyrics, verses, a chorus, repeated lines. Offer a music video that SINGS the words (POST /music with customMode: true and their lyrics, then create_music_video (POST /music-videos)), a music video over a track they already have, or a narrated video that reads the words out loud. Reading lyrics aloud is almost never what a user with a song wanted.
 - the user gives a link or a document instead of a script. Offer to read it for them (source.url or source.assetId) rather than pasting the text yourself, and ask whether to summarize it or read it out word for word.
-- several video types fit the request equally well: AI images, AI video clips, or stock footage.
+- a story could be told by a narrator or acted out by people who talk, and the text does not show which. Say that talking people cost more.
 - a template clearly suits the topic: skeleton for "what happens if", medical for anatomy or health, character for a story with recurring people, rebuild for a place that gets built, renovated, cleared or restored.
 - a visual style, quality tier, or aspect ratio would change the cost or the result and the user has not said which.
 Then stop asking and build. If the user says "you pick" or does not care, choose a sensible default and say what you chose. A clear, specific request needs no question at all: just run it. Never ask two questions in a row, and never ask about something the user already stated.
@@ -97,9 +112,9 @@ ${toolSection()}`;
 // ---------------------------------------------------------------------------
 
 export const KNOWLEDGE: Record<string, string> = {
-  "video types": `AITuber supports 9 video types. Eight are created via create_video (POST /videos/generate); the music video is not.
+  "video types": `AITuber supports 11 video types. Ten are created via create_video (POST /videos/generate); the music video is not.
 
-1. **Faceless Narration (images)** - Default. AI generates unique images for each segment with smooth Ken Burns animation. The classic "faceless video" style used by top YouTube channels. Set mediaType: "images" (or omit, it's the default).
+1. **Faceless Narration (images)** - Default. AI generates unique images for each segment with smooth Ken Burns animation. The classic "faceless video" style used by top YouTube channels. Set mediaType: "images" (also the default when the text does not ask for talking people or for no voice).
 
 2. **Faceless Narration (video clips)** - AI generates short video clips instead of images. More dynamic, higher credit cost. Set mediaType: "video".
 
@@ -116,6 +131,12 @@ export const KNOWLEDGE: Record<string, string> = {
 8. **Music Video** - A song (generated or uploaded) with AI visuals and synced lyric captions. Created with create_music_video (POST /music-videos), NOT create_video (POST /videos/generate). Sending lyrics to /videos/generate gives a narrated video that reads the lyrics out loud, which is almost never what the user wanted. If the script has verses, a chorus, or repeated lines, ask first. Search "music" for the full flow.
 
 9. **Article or PDF to Video** - The user supplies a source instead of a script. Set inputType: "source" and send either source.url (any public web page) or source.assetId (a PDF uploaded via POST /uploads with purpose "document-source", PDF only, max 25MB). Do NOT paste the page text yourself; we fetch and read it while the video is being made. expectedDurationSeconds is REQUIRED. source.mode picks the treatment: "summarize" (default) writes a short narration faithful to the source, "read-out" speaks the text word for word and treats the duration as a ceiling. Add source.instructions to steer it, e.g. "focus on the cost section". Paywalled pages and pages behind a login cannot be read. Example: { "inputType": "source", "source": { "kind": "url", "url": "https://example.com/article", "mode": "summarize" }, "expectedDurationSeconds": 60 }
+
+10. **People Talk (drama, skit, talking to camera)** - AI video where the people on screen say their own lines with lip sync. No narrator, no captions, no voiceId. Set templateId: "ai-video-dialogue". Write a script as \`Name: line\` lines, or send an idea. Max 300 seconds. For a language other than Arabic, Chinese, English, French, German, Italian, Japanese, Korean, Portuguese, Russian, or Spanish, suggest videoQuality: "premium". Example: { "script": "Two roommates argue about who ate the last slice of pizza", "inputType": "idea", "expectedDurationSeconds": 30, "templateId": "ai-video-dialogue" }
+
+11. **No Voice** - AI video with clip sound and music, and nobody talks. No captions, no voiceId. Set templateId: "ai-video-silent". Max 300 seconds.
+
+**If you leave out templateId, voiceId, imageQuality, imageStyleId, and mediaType**, the server reads the text and picks between 1, 10, and 11. A field you send always wins. Types 10 and 11 are AI video and cost far more than AI images, so tell the user before you create one.
 
 Types 1 to 7 and 9 support voice selection, captions, aspect ratio, and other common settings. Music videos have no voiceover, so they take captions and visuals but no voice.`,
 
@@ -137,7 +158,7 @@ Each [bracketed text] tells the AI exactly what to show for that scene. The text
 - **character** - Character-driven story videos with consistent characters
 - **rebuild** - AI Construction Timelapse: one place going from messy or empty to finished, in a single locked shot
 
-Set templateId in create_video (POST /videos/generate). Templates override mediaType and imageStyleId automatically (medical keeps mediaType open: images or video). For regular faceless narration videos, don't set templateId.
+Set templateId in create_video (POST /videos/generate). Templates override mediaType and imageStyleId automatically (medical keeps mediaType open: images or video). Search "video types" for talking people ("ai-video-dialogue") and no voice ("ai-video-silent"). For regular faceless narration videos, don't set templateId.
 
 **AI Construction Timelapse (templateId "rebuild") in detail**
 
@@ -261,6 +282,13 @@ export function searchKnowledge(query: string): string | null {
   // Check for related terms
   const termMap: Record<string, string> = {
     "skeleton": "skeleton",
+    "drama": "video types",
+    "dialogue": "video types",
+    "skit": "video types",
+    "talking people": "video types",
+    "no voice": "video types",
+    "no narration": "video types",
+    "silent": "video types",
     "x-ray": "skeleton",
     "xray": "skeleton",
     "medical": "medical",

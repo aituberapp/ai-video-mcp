@@ -20,6 +20,16 @@ export const EXAMPLES: Record<string, EndpointExamples> = {
         expectedDurationSeconds: 60,
         imageStyleId: "cinematic",
       },
+      "Drama: people on screen talk": {
+        script: "Two roommates argue about who ate the last slice of pizza, and the dog did it",
+        inputType: "idea",
+        expectedDurationSeconds: 30,
+      },
+      "No voice: only sound and music": {
+        script: "A calm rainy night in a Tokyo alley, no narration, only sounds",
+        inputType: "idea",
+        expectedDurationSeconds: 30,
+      },
       "Script to Video (video clips)": {
         script:
           "The ocean covers over 70 percent of Earth's surface. Beneath the waves lies a world few have ever seen.",

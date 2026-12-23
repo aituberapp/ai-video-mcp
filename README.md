@@ -1,6 +1,6 @@
 # AITuber MCP Server
 
-Create AI-powered videos from your AI assistant. Generate videos with AI narration, visuals, and synced captions for YouTube Shorts, TikTok, Instagram Reels, and long-form content. Supports AI-generated images, video clips, stock footage, and viral templates like skeleton and character styles. AITuber handles script writing, voice synthesis, visual generation, and video rendering.
+Create AI-powered videos from your AI assistant. Generate narrated videos with visuals and synced captions, dramas and skits where people on screen talk, and videos with no voice, for YouTube Shorts, TikTok, Instagram Reels, and long-form content. Supports AI-generated images, video clips, stock footage, and viral templates like skeleton and character styles. AITuber handles script writing, voice synthesis, visual generation, and video rendering.
 
 One server, one URL:
 
@@ -84,6 +84,8 @@ API keys are long-lived and revocable from the dashboard, so they fit unattended
 ## What you can do
 
 - **Generate videos from a prompt or script** - describe a topic and get a fully produced video, or provide exact narration text for precise control
+- **Drama and talking people** - people on screen say their own lines with lip sync, up to 5 minutes
+- **No-voice videos** - only clip sound and music, up to 5 minutes
 - **Short-form and long-form** - create 15-second Shorts or 20-minute videos
 - **1,300+ AI voices** - filter by gender, accent, age, or language
 - **27+ visual styles** - photorealistic, anime, cinematic, 3D Pixar, watercolor, comic book, and more
@@ -116,7 +118,7 @@ The server exposes named tools for the common path and three generic tools for t
 
 | Tool | What it does |
 |------|--------------|
-| `create_video` | Create a narrated video from a script, an idea, or a web page or document. Covers templates (`templateId`) and avatars (`mediaType: "avatar"`). Costs credits. |
+| `create_video` | The default for any video request. Create a video from a script, an idea, or a web page or document: narration, people who talk, or no voice, picked from the text. Covers templates (`templateId`) and avatars (`mediaType: "avatar"`). Costs credits. |
 | `create_music_video` | Create a music video from a song or an uploaded track. Costs credits. |
 | `get_video` | Get one video with its status. Poll it after a create call. |
 | `list_videos` | List the videos in your account. |
@@ -124,7 +126,7 @@ The server exposes named tools for the common path and three generic tools for t
 | `publish_video` | Publish a completed video to connected channels, now or scheduled. |
 | `list_voices` | List the AI narration voices, with filters. |
 | `get_subscription` | Get your plan and credit balance. |
-| `create_clip` | Generate one standalone AI video clip (1 to 30 seconds, no narration). Costs credits, needs a paid plan. |
+| `create_clip` | Generate one standalone AI video clip (1 to 30 seconds, no narration), for example with a model you name. Costs credits, needs a paid plan. |
 | `download_video` | Get the MP4 download link of an exported video. |
 | `list_channels` | List the social channels connected to your account. |
 | `create_element` | Save a reusable person, product, or place from one reference photo, for `@handle` use in scripts. |
@@ -223,6 +225,8 @@ Publishing requires channels to already be connected through the AITuber dashboa
 | **Faceless narration (images)** | AI images with Ken Burns animation, narration, and captions | Default. Just send a script or idea. |
 | **Faceless narration (video clips)** | AI-generated video clips instead of images | Set `mediaType: "video"` |
 | **Stock footage** | Real stock footage matched to narration | Set `mediaType: "stock"` |
+| **People talk (drama, skit)** | People on screen say their own lines, with lip sync | Just describe it, or set `templateId: "ai-video-dialogue"` |
+| **No voice** | AI video with clip sound and music only | Just ask for no voice, or set `templateId: "ai-video-silent"` |
 | **Skeleton template** | Viral "what happens if..." X-ray style | Set `templateId: "skeleton"` |
 | **Character template** | Character-driven story format | Set `templateId: "character"` |
 | **Avatar (talking head)** | An avatar speaks your script to the camera | Set `mediaType: "avatar"` + `avatarId` + `voiceId` |
