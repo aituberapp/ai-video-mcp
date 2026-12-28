@@ -69,8 +69,7 @@ For any request to make a video, use create_video, unless a case below fits bett
 
 **What it can make**
 - Narrated videos from a script or an idea: AI images, AI video clips, or real stock footage (create_video, POST /videos/generate).
-- Drama, skits, and talking people: the people on screen say their own lines with lip sync, no narrator, up to 5 minutes (create_video; templateId "ai-video-dialogue" forces it).
-- Videos with no voice at all: only clip sound and music, up to 5 minutes (create_video; templateId "ai-video-silent" forces it).
+- Drama, skits, and talking people: the people on screen say their own lines with lip sync, with or without a narrator between them, up to 5 minutes (create_video; templateId "ai-video-dialogue" forces it). Ask for no voice in the text and nobody talks: only clip sound and music.
 - Viral templates: skeleton X-ray "what happens if" videos, medical animation, character stories, AI construction timelapses (templateId on create_video (POST /videos/generate)).
 - Music videos: a song plus AI visuals and synced lyric captions (create_music_video, POST /music-videos, NOT /videos/generate). The song can be written by AI from a prompt, sung from lyrics the user already wrote (POST /music with customMode), or a track the user uploads (POST /uploads, purpose "music").
 - Talking avatars that speak a script to camera (create_video, POST /videos/generate with mediaType "avatar").
@@ -132,11 +131,9 @@ export const KNOWLEDGE: Record<string, string> = {
 
 9. **Article or PDF to Video** - The user supplies a source instead of a script. Set inputType: "source" and send either source.url (any public web page) or source.assetId (a PDF uploaded via POST /uploads with purpose "document-source", PDF only, max 25MB). Do NOT paste the page text yourself; we fetch and read it while the video is being made. expectedDurationSeconds is REQUIRED. source.mode picks the treatment: "summarize" (default) writes a short narration faithful to the source, "read-out" speaks the text word for word and treats the duration as a ceiling. Add source.instructions to steer it, e.g. "focus on the cost section". Paywalled pages and pages behind a login cannot be read. Example: { "inputType": "source", "source": { "kind": "url", "url": "https://example.com/article", "mode": "summarize" }, "expectedDurationSeconds": 60 }
 
-10. **People Talk (drama, skit, talking to camera)** - AI video where the people on screen say their own lines with lip sync, with captions. No narrator, no voiceId. Set templateId: "ai-video-dialogue". Write a script as \`Name: line\` lines, or send an idea. Max 300 seconds. For a language other than Arabic, Chinese, English, French, German, Italian, Japanese, Korean, Portuguese, Russian, or Spanish, suggest videoQuality: "premium". Example: { "script": "Two roommates argue about who ate the last slice of pizza", "inputType": "idea", "expectedDurationSeconds": 30, "templateId": "ai-video-dialogue" }
+10. **People Talk (drama, skit, talking to camera)** - AI video where the people on screen say their own lines with lip sync, a narrator tells the story over the picture, or both, with captions. Ask for no voice in the text and nobody talks. voiceId is not used: the narrator's voice is picked to fit, so name the voice in the text when the user wants a kind ("a deep Hindi male narrator"). Set templateId: "ai-video-dialogue". Write a script as \`Name: line\` and \`Narrator: line\` lines, or send an idea. Max 300 seconds. For people who talk in a language other than Arabic, Chinese, English, French, German, Italian, Japanese, Korean, Portuguese, Russian, or Spanish, suggest videoQuality: "premium". Example: { "script": "Two roommates argue about who ate the last slice of pizza", "inputType": "idea", "expectedDurationSeconds": 30, "templateId": "ai-video-dialogue" }
 
-11. **No Voice** - AI video with clip sound and music, and nobody talks. No captions, no voiceId. Set templateId: "ai-video-silent". Max 300 seconds.
-
-**If you leave out templateId, voiceId, imageQuality, imageStyleId, and mediaType**, the server reads the text and picks between 1, 10, and 11. A field you send always wins. Types 10 and 11 are AI video and cost far more than AI images, so tell the user before you create one.
+**If you leave out templateId, voiceId, imageQuality, imageStyleId, and mediaType**, the server reads the text and picks between 1 and 10. A field you send always wins. Type 10 is AI video and costs far more than AI images, so tell the user before you create one.
 
 Types 1 to 7 and 9 support voice selection, captions, aspect ratio, and other common settings. Music videos have no voiceover, so they take captions and visuals but no voice.`,
 
@@ -158,7 +155,7 @@ Each [bracketed text] tells the AI exactly what to show for that scene. The text
 - **character** - Character-driven story videos with consistent characters
 - **rebuild** - AI Construction Timelapse: one place going from messy or empty to finished, in a single locked shot
 
-Set templateId in create_video (POST /videos/generate). Templates override mediaType and imageStyleId automatically (medical keeps mediaType open: images or video). Search "video types" for talking people ("ai-video-dialogue") and no voice ("ai-video-silent"). For regular faceless narration videos, don't set templateId.
+Set templateId in create_video (POST /videos/generate). Templates override mediaType and imageStyleId automatically (medical keeps mediaType open: images or video). Search "video types" for talking people ("ai-video-dialogue"). For regular faceless narration videos, don't set templateId.
 
 **AI Construction Timelapse (templateId "rebuild") in detail**
 

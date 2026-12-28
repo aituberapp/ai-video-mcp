@@ -225,8 +225,7 @@ Publishing requires channels to already be connected through the AITuber dashboa
 | **Faceless narration (images)** | AI images with Ken Burns animation, narration, and captions | Default. Just send a script or idea. |
 | **Faceless narration (video clips)** | AI-generated video clips instead of images | Set `mediaType: "video"` |
 | **Stock footage** | Real stock footage matched to narration | Set `mediaType: "stock"` |
-| **People talk (drama, skit)** | People on screen say their own lines, with lip sync | Just describe it, or set `templateId: "ai-video-dialogue"` |
-| **No voice** | AI video with clip sound and music only | Just ask for no voice, or set `templateId: "ai-video-silent"` |
+| **People talk (drama, skit)** | People on screen say their own lines with lip sync, a narrator tells the story, or both | Just describe it, or set `templateId: "ai-video-dialogue"` |
 | **Skeleton template** | Viral "what happens if..." X-ray style | Set `templateId: "skeleton"` |
 | **Character template** | Character-driven story format | Set `templateId: "character"` |
 | **Avatar (talking head)** | An avatar speaks your script to the camera | Set `mediaType: "avatar"` + `avatarId` + `voiceId` |
