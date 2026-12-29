@@ -25,6 +25,11 @@ export const EXAMPLES: Record<string, EndpointExamples> = {
         inputType: "idea",
         expectedDurationSeconds: 30,
       },
+      "Song: a kids rhyme with characters": {
+        script: "A happy song that teaches toddlers to wash their hands, with a baby panda and a small green frog",
+        inputType: "idea",
+        expectedDurationSeconds: 45,
+      },
       "No voice: only sound and music": {
         script: "A calm rainy night in a Tokyo alley, no narration, only sounds",
         inputType: "idea",
